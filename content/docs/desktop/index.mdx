@@ -1,0 +1,238 @@
+---
+title: "@z-os/desktop"
+description: Complete desktop environment for zOS
+---
+
+# @z-os/desktop
+
+The complete zOS desktop environment.
+
+## Installation
+
+```bash
+npm install @z-os/desktop
+```
+
+## Quick Start
+
+```tsx
+import { ZDesktop, ZDock, ZMenuBar } from '@z-os/desktop';
+
+function App() {
+  return (
+    <ZDesktop wallpaper="/wallpaper.jpg">
+      <ZMenuBar appName="Finder" />
+      {/* Your windows here */}
+      <ZDock items={dockItems} />
+    </ZDesktop>
+  );
+}
+```
+
+## Components
+
+### ZDesktop
+
+Main desktop container with wallpaper and window management.
+
+```tsx
+import { ZDesktop, DesktopProvider, useDesktop } from '@z-os/desktop';
+
+<ZDesktop
+  wallpaper="/wallpaper.jpg"
+  className="custom-class"
+>
+  {children}
+</ZDesktop>
+```
+
+### ZMenuBar
+
+Global menu bar with app menus and status icons.
+
+```tsx
+import { ZMenuBar } from '@z-os/desktop';
+
+const menus = [
+  {
+    title: 'File',
+    items: [
+      { label: 'New', shortcut: '⌘N', onClick: () => {} },
+      { label: 'Open', shortcut: '⌘O', onClick: () => {} },
+      { separator: true },
+      { label: 'Quit', shortcut: '⌘Q', onClick: () => {} },
+    ],
+  },
+];
+
+<ZMenuBar appName="My App" menus={menus} />
+```
+
+### ZDock
+
+macOS-style dock with magnification effect.
+
+```tsx
+import { ZDock } from '@z-os/desktop';
+
+const items = [
+  { id: 'finder', name: 'Finder', icon: '📁', onClick: openFinder },
+  { id: 'terminal', name: 'Terminal', icon: '⬛', onClick: openTerminal, isRunning: true },
+];
+
+<ZDock
+  items={items}
+  position="bottom"  // 'bottom' | 'left' | 'right'
+  size={64}
+  magnification={true}
+/>
+```
+
+### SpotlightSearch
+
+Cmd+Space search overlay.
+
+```tsx
+import { SpotlightSearch } from '@z-os/desktop';
+
+<SpotlightSearch
+  isOpen={searchOpen}
+  onClose={() => setSearchOpen(false)}
+  onSearch={query => searchResults(query)}
+/>
+```
+
+### AppSwitcher
+
+Cmd+Tab application switcher.
+
+```tsx
+import { AppSwitcher } from '@z-os/desktop';
+
+<AppSwitcher
+  isOpen={switcherOpen}
+  onClose={() => setSwitcherOpen(false)}
+/>
+```
+
+### LockScreen
+
+Lock screen with password option.
+
+```tsx
+import { LockScreen } from '@z-os/desktop';
+
+<LockScreen
+  isLocked={locked}
+  onUnlock={() => setLocked(false)}
+  userName="User"
+  requirePassword={false}
+/>
+```
+
+### BootSequence
+
+Boot animation with progress bar.
+
+```tsx
+import { BootSequence } from '@z-os/desktop';
+
+<BootSequence
+  onComplete={() => setBooted(true)}
+  duration={2000}
+  logo={<YourLogo />}
+/>
+```
+
+### DesktopSettings
+
+Desktop preferences panel.
+
+```tsx
+import { DesktopSettings, useDesktop } from '@z-os/desktop';
+
+function Settings() {
+  const { settings, updateSettings } = useDesktop();
+
+  return <DesktopSettings />;
+}
+```
+
+## Context
+
+### useDesktop
+
+Access desktop state and actions.
+
+```tsx
+import { useDesktop } from '@z-os/desktop';
+
+function MyComponent() {
+  const {
+    windows,
+    activeWindowId,
+    settings,
+    openWindow,
+    closeWindow,
+    focusWindow,
+    minimizeWindow,
+    maximizeWindow,
+    updateSettings,
+  } = useDesktop();
+}
+```
+
+## Full Example
+
+```tsx
+import React, { useState } from 'react';
+import { ZDesktop, ZDock, ZMenuBar, BootSequence, LockScreen } from '@z-os/desktop';
+import { ZWindow } from '@z-os/ui';
+import { ZCalculator, ZTerminal, ZNotes } from '@z-os/apps';
+
+const dockItems = [
+  { id: 'calculator', name: 'Calculator', icon: '🧮' },
+  { id: 'terminal', name: 'Terminal', icon: '⬛' },
+  { id: 'notes', name: 'Notes', icon: '📝' },
+];
+
+function Desktop() {
+  const [booted, setBooted] = useState(false);
+  const [windows, setWindows] = useState([]);
+
+  const openApp = (appId) => {
+    setWindows(prev => [...prev, { id: Date.now(), appId }]);
+  };
+
+  const closeWindow = (id) => {
+    setWindows(prev => prev.filter(w => w.id !== id));
+  };
+
+  if (!booted) {
+    return <BootSequence onComplete={() => setBooted(true)} />;
+  }
+
+  return (
+    <ZDesktop wallpaper="/wallpaper.jpg">
+      <ZMenuBar appName="Finder" />
+
+      {windows.map(win => {
+        const Component = { calculator: ZCalculator, terminal: ZTerminal, notes: ZNotes }[win.appId];
+        return (
+          <ZWindow key={win.id} title={win.appId} onClose={() => closeWindow(win.id)}>
+            <Component />
+          </ZWindow>
+        );
+      })}
+
+      <ZDock
+        items={dockItems.map(item => ({
+          ...item,
+          onClick: () => openApp(item.id),
+          isRunning: windows.some(w => w.appId === item.id),
+        }))}
+      />
+    </ZDesktop>
+  );
+}
+```

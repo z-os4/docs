@@ -1,0 +1,194 @@
+---
+title: "@z-os/ui"
+description: Window, Dock, and UI components for zOS
+---
+
+# @z-os/ui
+
+macOS-style UI components for zOS applications.
+
+## Installation
+
+```bash
+npm install @z-os/ui
+```
+
+## Components
+
+### ZWindow
+
+A draggable, resizable window component.
+
+```tsx
+import { ZWindow } from '@z-os/ui';
+
+function MyApp() {
+  return (
+    <ZWindow
+      title="My Window"
+      onClose={() => console.log('closed')}
+      initialPosition={{ x: 100, y: 50 }}
+      initialSize={{ width: 800, height: 600 }}
+      minSize={{ width: 400, height: 300 }}
+      resizable={true}
+    >
+      <div>Window content</div>
+    </ZWindow>
+  );
+}
+```
+
+#### Props
+
+| Prop | Type | Description |
+|------|------|-------------|
+| `title` | `string` | Window title |
+| `onClose` | `() => void` | Close handler |
+| `onMinimize` | `() => void` | Minimize handler |
+| `onMaximize` | `() => void` | Maximize handler |
+| `initialPosition` | `{ x: number, y: number }` | Initial position |
+| `initialSize` | `{ width: number, height: number }` | Initial size |
+| `minSize` | `{ width: number, height: number }` | Minimum size |
+| `resizable` | `boolean` | Enable resizing |
+| `windowType` | `'default' \| 'panel' \| 'system'` | Window style |
+
+### ZDock
+
+macOS-style dock with magnification.
+
+```tsx
+import { ZDock, DockItem } from '@z-os/ui';
+
+const items = [
+  { id: 'finder', name: 'Finder', icon: '📁', onClick: () => {} },
+  { id: 'terminal', name: 'Terminal', icon: '⬛', onClick: () => {} },
+];
+
+function Desktop() {
+  return (
+    <ZDock
+      items={items}
+      position="bottom"
+      size={64}
+      magnification={true}
+    />
+  );
+}
+```
+
+### WindowTitleBar
+
+Custom title bar component.
+
+```tsx
+import { WindowTitleBar } from '@z-os/ui';
+
+function CustomWindow() {
+  return (
+    <div>
+      <WindowTitleBar
+        title="My Window"
+        onClose={() => {}}
+        onMinimize={() => {}}
+        onMaximize={() => {}}
+      />
+      <div>Content</div>
+    </div>
+  );
+}
+```
+
+## Hooks
+
+### useWindowManager
+
+Manage multiple windows.
+
+```tsx
+import { useWindowManager } from '@z-os/ui';
+
+function WindowManager() {
+  const {
+    windows,
+    openWindow,
+    closeWindow,
+    focusWindow,
+    minimizeWindow,
+    maximizeWindow
+  } = useWindowManager();
+
+  return (
+    <div>
+      {windows.map(win => (
+        <ZWindow key={win.id} {...win} />
+      ))}
+    </div>
+  );
+}
+```
+
+### useDesktopSettings
+
+Access and modify desktop settings.
+
+```tsx
+import { useDesktopSettings } from '@z-os/ui';
+
+function Settings() {
+  const {
+    settings,
+    updateSettings
+  } = useDesktopSettings();
+
+  return (
+    <select
+      value={settings.dockPosition}
+      onChange={e => updateSettings({ dockPosition: e.target.value })}
+    >
+      <option value="bottom">Bottom</option>
+      <option value="left">Left</option>
+      <option value="right">Right</option>
+    </select>
+  );
+}
+```
+
+### useKeyboardShortcuts
+
+Global keyboard shortcuts.
+
+```tsx
+import { useKeyboardShortcuts, formatShortcut } from '@z-os/ui';
+
+function App() {
+  useKeyboardShortcuts({
+    'cmd+n': () => console.log('New'),
+    'cmd+w': () => console.log('Close'),
+    'cmd+q': () => console.log('Quit'),
+  });
+}
+```
+
+## Icons
+
+Pre-built macOS-style app icons.
+
+```tsx
+import {
+  FinderIcon,
+  TerminalIcon,
+  CalculatorIcon,
+  NotesIcon,
+  CalendarIcon,
+  // ... and more
+} from '@z-os/ui';
+
+function Dock() {
+  return (
+    <div>
+      <FinderIcon size={64} />
+      <TerminalIcon size={64} />
+    </div>
+  );
+}
+```

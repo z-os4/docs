@@ -1,0 +1,237 @@
+---
+title: "@z-os/sdk"
+description: Build native apps for zOS desktop environment
+---
+
+# @z-os/sdk
+
+The official SDK for building zOS applications.
+
+## Installation
+
+```bash
+npm install @z-os/sdk
+```
+
+## Quick Start
+
+```tsx
+import { ZOSApp, useSDK, createManifest } from '@z-os/sdk';
+
+const manifest = createManifest({
+  identifier: 'ai.hanzo.myapp',
+  name: 'My App',
+});
+
+function MyApp({ onClose }) {
+  return (
+    <ZOSApp manifest={manifest} onClose={onClose}>
+      <MyAppContent />
+    </ZOSApp>
+  );
+}
+```
+
+## Hooks
+
+### useApp
+
+Access app lifecycle and window management.
+
+```tsx
+import { useApp } from '@z-os/sdk';
+
+function MyComponent() {
+  const {
+    manifest,
+    window,
+    isActive,
+    close,
+    minimize,
+    maximize
+  } = useApp();
+
+  return <button onClick={close}>Close</button>;
+}
+```
+
+### useStorage
+
+Persistent key-value storage for your app.
+
+```tsx
+import { useStorage } from '@z-os/sdk';
+
+function Settings() {
+  const storage = useStorage();
+
+  const savePreference = async () => {
+    await storage.set('theme', 'dark');
+  };
+
+  const loadPreference = async () => {
+    const theme = await storage.get('theme');
+    console.log(theme); // 'dark'
+  };
+}
+```
+
+### useNotifications
+
+Show system notifications.
+
+```tsx
+import { useNotifications } from '@z-os/sdk';
+
+function NotifyButton() {
+  const notifications = useNotifications();
+
+  const notify = () => {
+    notifications.show({
+      title: 'Hello!',
+      body: 'This is a notification',
+      actions: [
+        { id: 'view', title: 'View' },
+        { id: 'dismiss', title: 'Dismiss' }
+      ]
+    });
+  };
+
+  return <button onClick={notify}>Notify</button>;
+}
+```
+
+### useFileSystem
+
+Virtual file system operations.
+
+```tsx
+import { useFileSystem } from '@z-os/sdk';
+
+function FileManager() {
+  const fs = useFileSystem();
+
+  const createFile = async () => {
+    await fs.writeFile('/Documents/note.txt', 'Hello World');
+  };
+
+  const readFile = async () => {
+    const content = await fs.readFile('/Documents/note.txt');
+    console.log(content); // 'Hello World'
+  };
+
+  const listFiles = async () => {
+    const files = await fs.readDir('/Documents');
+    console.log(files); // [{ name: 'note.txt', ... }]
+  };
+}
+```
+
+### useClipboard
+
+Clipboard operations.
+
+```tsx
+import { useClipboard } from '@z-os/sdk';
+
+function CopyButton() {
+  const clipboard = useClipboard();
+
+  const copy = async () => {
+    await clipboard.copy('Copied text');
+  };
+
+  const paste = async () => {
+    const text = await clipboard.paste();
+    console.log(text);
+  };
+
+  return <button onClick={copy}>Copy</button>;
+}
+```
+
+### useKeyboard
+
+Register keyboard shortcuts.
+
+```tsx
+import { useKeyboard } from '@z-os/sdk';
+
+function Editor() {
+  const keyboard = useKeyboard();
+
+  useEffect(() => {
+    keyboard.register('cmd+s', () => {
+      console.log('Save!');
+    });
+
+    return () => keyboard.unregister('cmd+s');
+  }, []);
+}
+```
+
+### useNative
+
+Access native APIs when running in Tauri shell.
+
+```tsx
+import { useNative } from '@z-os/sdk';
+
+function NativeFeatures() {
+  const {
+    isNative,
+    readFile,
+    writeFile,
+    notify,
+    openExternal
+  } = useNative();
+
+  // Works in both browser (with fallbacks) and native
+  const save = async () => {
+    await writeFile('/path/to/file.txt', 'content');
+    await notify('Saved!', 'File saved successfully');
+  };
+
+  return (
+    <div>
+      <p>Running in: {isNative ? 'Native' : 'Browser'}</p>
+      <button onClick={save}>Save</button>
+    </div>
+  );
+}
+```
+
+## App Manifest
+
+Define your app's metadata and permissions:
+
+```tsx
+import { createManifest } from '@z-os/sdk';
+
+const manifest = createManifest({
+  identifier: 'ai.hanzo.myapp',
+  name: 'My App',
+  version: '1.0.0',
+  category: 'productivity',
+  permissions: ['storage', 'notifications', 'clipboard'],
+  window: {
+    type: 'default',
+    defaultSize: { width: 800, height: 600 },
+    minSize: { width: 400, height: 300 },
+    resizable: true,
+    showInDock: true,
+  },
+});
+```
+
+## Types
+
+```tsx
+import type {
+  AppManifest,
+  AppPermission,
+  WindowConfig,
+  NotificationOptions,
+  FileEntry,
+} from '@z-os/sdk';
+```

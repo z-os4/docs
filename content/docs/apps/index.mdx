@@ -1,0 +1,177 @@
+---
+title: "@z-os/apps"
+description: Built-in applications for zOS
+---
+
+# @z-os/apps
+
+Built-in applications for the zOS desktop environment.
+
+## Installation
+
+```bash
+npm install @z-os/apps
+```
+
+## Apps
+
+### ZCalculator
+
+Scientific calculator.
+
+```tsx
+import { ZCalculator } from '@z-os/apps';
+
+<ZCalculator />
+```
+
+### ZTerminal
+
+Terminal emulator with command history and tab completion.
+
+```tsx
+import { ZTerminal } from '@z-os/apps';
+
+<ZTerminal
+  theme="dark"  // 'dark' | 'light' | 'dracula' | 'nord' | 'monokai'
+  fontSize={14}
+/>
+```
+
+### ZNotes
+
+Note-taking app with search and organization.
+
+```tsx
+import { ZNotes } from '@z-os/apps';
+
+<ZNotes
+  initialNotes={[
+    { id: '1', title: 'Welcome', content: 'Hello!' }
+  ]}
+  onNotesChange={notes => console.log(notes)}
+/>
+```
+
+### ZCalendar
+
+Calendar with date selection.
+
+```tsx
+import { ZCalendar } from '@z-os/apps';
+
+<ZCalendar
+  selectedDate={new Date()}
+  onDateChange={date => console.log(date)}
+/>
+```
+
+### ZClock
+
+Analog and digital clock.
+
+```tsx
+import { ZClock } from '@z-os/apps';
+
+<ZClock format="12h" />  // '12h' | '24h'
+```
+
+### ZWeather
+
+Weather display (demo data).
+
+```tsx
+import { ZWeather } from '@z-os/apps';
+
+<ZWeather
+  location="San Francisco"
+  units="imperial"  // 'imperial' | 'metric'
+/>
+```
+
+### ZPhotos
+
+Photo gallery with lightbox.
+
+```tsx
+import { ZPhotos } from '@z-os/apps';
+
+<ZPhotos
+  photos={[
+    { id: '1', src: '/photo1.jpg', alt: 'Photo 1' },
+    { id: '2', src: '/photo2.jpg', alt: 'Photo 2' },
+  ]}
+/>
+```
+
+### ZMusic
+
+Music player with playlist.
+
+```tsx
+import { ZMusic } from '@z-os/apps';
+
+<ZMusic
+  playlist={[
+    { id: '1', title: 'Song 1', artist: 'Artist', duration: 180 },
+  ]}
+/>
+```
+
+### ZStickies
+
+Sticky notes with colors.
+
+```tsx
+import { ZStickies } from '@z-os/apps';
+
+<ZStickies />
+```
+
+### ZSystemPreferences
+
+System settings panel.
+
+```tsx
+import { ZSystemPreferences } from '@z-os/apps';
+
+<ZSystemPreferences section="appearance" />
+```
+
+### ZAppStore
+
+Browse and install apps from GitHub.
+
+```tsx
+import { ZAppStore } from '@z-os/apps';
+
+<ZAppStore />
+```
+
+The App Store fetches repositories from `github.com/z-os4` and allows dynamic installation of apps using ES modules.
+
+## Creating Custom Apps
+
+Use the SDK to create your own apps:
+
+```tsx
+import { ZOSApp, createManifest } from '@z-os/sdk';
+import { ZWindow } from '@z-os/ui';
+
+const manifest = createManifest({
+  identifier: 'com.example.myapp',
+  name: 'My App',
+});
+
+export function MyApp({ onClose }) {
+  return (
+    <ZOSApp manifest={manifest} onClose={onClose}>
+      <ZWindow title="My App" onClose={onClose}>
+        <div>Your app content</div>
+      </ZWindow>
+    </ZOSApp>
+  );
+}
+```
+
+Then publish to GitHub under `z-os4` organization to make it available in the App Store.

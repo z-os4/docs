@@ -1,0 +1,78 @@
+---
+title: zOS Documentation
+description: Build apps for zOS - A web-based operating system
+---
+
+# Welcome to zOS
+
+zOS is a **100% web-based operating system** that runs entirely in the browser. Build native-feeling desktop apps using React and TypeScript.
+
+## Quick Start
+
+```bash
+npm install @z-os/sdk @z-os/ui @z-os/desktop
+```
+
+```tsx
+import { ZOSApp, useSDK } from '@z-os/sdk';
+import { ZWindow } from '@z-os/ui';
+
+function MyApp() {
+  const { notifications } = useSDK();
+
+  return (
+    <ZWindow title="My App">
+      <button onClick={() => notifications.show({ title: 'Hello!' })}>
+        Click me
+      </button>
+    </ZWindow>
+  );
+}
+```
+
+## Packages
+
+| Package | Description | npm |
+|---------|-------------|-----|
+| [@z-os/sdk](/docs/sdk) | App SDK with hooks | [![npm](https://img.shields.io/npm/v/@z-os/sdk)](https://npmjs.com/package/@z-os/sdk) |
+| [@z-os/ui](/docs/ui) | Window, Dock, Icons | [![npm](https://img.shields.io/npm/v/@z-os/ui)](https://npmjs.com/package/@z-os/ui) |
+| [@z-os/apps](/docs/apps) | Built-in apps | [![npm](https://img.shields.io/npm/v/@z-os/apps)](https://npmjs.com/package/@z-os/apps) |
+| [@z-os/desktop](/docs/desktop) | Desktop environment | [![npm](https://img.shields.io/npm/v/@z-os/desktop)](https://npmjs.com/package/@z-os/desktop) |
+
+## Architecture
+
+zOS runs 100% in the browser with optional native API access via Tauri:
+
+```
+┌─────────────────────────────────┐
+│  Browser / Tauri Shell          │
+├─────────────────────────────────┤
+│  @z-os/desktop                  │
+│  ├── ZDesktop                   │
+│  ├── ZDock                      │
+│  └── ZMenuBar                   │
+├─────────────────────────────────┤
+│  @z-os/apps                     │
+│  ├── ZCalculator                │
+│  ├── ZTerminal                  │
+│  └── ...                        │
+├─────────────────────────────────┤
+│  @z-os/ui                       │
+│  ├── ZWindow                    │
+│  └── WindowControls             │
+├─────────────────────────────────┤
+│  @z-os/sdk                      │
+│  ├── useApp                     │
+│  ├── useStorage                 │
+│  ├── useNative                  │
+│  └── ...                        │
+└─────────────────────────────────┘
+```
+
+## Features
+
+- **Web-First**: Runs in any modern browser
+- **Native Optional**: Tauri shell for desktop apps (~2MB)
+- **React & TypeScript**: Modern development experience
+- **macOS-Style UI**: Familiar desktop paradigm
+- **App Store**: Install apps from GitHub dynamically
